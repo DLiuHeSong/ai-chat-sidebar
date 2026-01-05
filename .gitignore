@@ -1,0 +1,27 @@
+# macOS
+.DS_Store
+
+# Go build
+server/bin/
+server/dist/
+server/*.exe
+server/*.exe~
+server/*.dll
+server/*.so
+server/*.dylib
+server/main
+
+# Env / secrets
+server/.env
+
+# Logs
+*.log
+server/debug/
+
+# Node/Chrome artifacts (just in case)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-debug.log*
