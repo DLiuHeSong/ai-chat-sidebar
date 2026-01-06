@@ -130,9 +130,10 @@ func newLLMClient() *llmClient {
 		model = "deepseek-chat"
 	}
 	return &llmClient{
-		apiKey:  apiKey,
-		model:   model,
-		client:  &http.Client{Timeout: 10 * time.Second},
+		apiKey: apiKey,
+		model:  model,
+		// 增加超时时间，避免长文本请求时过早超时
+		client:  &http.Client{Timeout: 30 * time.Second},
 		baseURL: "https://api.deepseek.com/v1/chat/completions",
 	}
 }
@@ -244,7 +245,7 @@ func handleAnalyze(llm *llmClient) http.HandlerFunc {
 		result := analysisResult{}
 		raw, err := llm.chat(ctx, messages)
 		if err != nil {
-			log.Printf("analysis fallback: %v", err)
+			log.Printf("analysis fallback (deepseek error): %v", err)
 			result = fallbackAnalysis(req)
 		} else {
 			jsonBlock, jsonErr := parseJSONFromText(raw)
@@ -288,7 +289,7 @@ func handleChat(llm *llmClient, store *memoryStore) http.HandlerFunc {
 		reply, err := llm.chat(ctx, thread)
 		if err != nil {
 			reply = "对话服务暂不可用，请稍后重试。"
-			log.Printf("chat error: %v", err)
+			log.Printf("chat error (deepseek): %v", err)
 		}
 		store.append(req.SessionID, llmMessage{Role: "user", Content: req.Message}, llmMessage{Role: "assistant", Content: reply})
 		writeJSON(w, chatResponse{Reply: reply})
@@ -325,7 +326,7 @@ func handleTranslate(llm *llmClient) http.HandlerFunc {
 			{Role: "user", Content: prompt},
 		})
 		if err != nil {
-			log.Printf("translate fallback: %v", err)
+			log.Printf("translate fallback (deepseek): %v", err)
 			reply = quickFallbackTranslate(req.Text, target)
 		}
 		writeJSON(w, translateResponse{
